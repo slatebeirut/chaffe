@@ -384,7 +384,7 @@ label{display:grid;gap:6px;font-size:11px;letter-spacing:.08em;text-transform:up
 
 <!-- PLAN -->
 <section class="view" id="v-plan">
-  <div class="bar"><div><h2>Implementation plan</h2><p>Six-month milestones, objectives and KPIs. Week 10, 26 November 2026. Update every Monday.</p></div><span class="tag" id="planSaved">Saved</span></div>
+  <div class="bar"><div><h2>Implementation plan</h2><p>From Coffee to Greener Fields. Week 10, 26 November 2026. Update every Monday.</p></div><span class="tag" id="planSaved">Saved</span></div>
   <div class="kpis" id="planSum"></div>
   <h3 class="jh">Six-month milestones</h3>
   <div class="tbl"><table id="pMiles"></table></div>
@@ -395,13 +395,16 @@ label{display:grid;gap:6px;font-size:11px;letter-spacing:.08em;text-transform:up
   <h3 class="jh">KPI dashboard</h3>
   <div class="tbl"><table id="pKpis"></table></div>
   <p class="muted" style="font-size:12px;margin-top:8px">Enter the actual value and the colour updates. Cumulative targets are due 14 March 2027. Repurchase rate only counts customers with a full 60 days since first purchase: 10 repeat buyers out of 40 eligible is 25%.</p>
+  <h3 class="jh">Targets checked against the P&amp;L</h3>
+  <div class="tbl"><table id="pCheck"></table></div>
+  <p class="muted" style="font-size:12px;margin-top:8px">Calculated live from the inputs in the Finance tab. Change a price or cost there and this updates.</p>
   <h3 class="jh">Review rhythm</h3>
   <div class="bgrid3" style="margin-top:0">
     <div class="sbox"><h4>Every Monday</h4><p>Update KPIs, review milestones and OKRs, assign corrective actions.</p></div>
     <div class="sbox"><h4>Monthly</h4><p>Review unit economics and the P&amp;L.</p></div>
     <div class="sbox"><h4>Quarterly</h4><p>Grade OKRs and refresh milestones.</p></div>
   </div>
-  <div class="sbox" style="margin-top:14px"><h4>Planning notes</h4><ul class="ol"><li>Replace owner roles with actual team member names.</li><li>Validate financial targets against the P&amp;L in the Finance tab, including committed marketing expenses.</li><li>The 25% repurchase target is a goal, not a measured result.</li></ul></div>
+  <div class="sbox" style="margin-top:14px"><h4>Planning notes</h4><ul class="ol"><li>Owner names are a first assignment. Change any of them from the dropdowns.</li><li>Validate financial targets against the P&amp;L in the Finance tab, including committed marketing expenses.</li><li>The 27 November product milestone is later than the 26 November graded submission deadline.</li><li>The 25% repurchase target is a goal, not a measured result.</li></ul></div>
 </section>
 
 </main>
@@ -827,11 +830,24 @@ function renderJourney(){
 const MILES=[['2026-11-27','Finalize formulation, packaging, branding, labels and usage instructions','Product lead','Final packaged product'],['2026-12-15','Launch Chaffe and begin commercial sales','Sales lead','First sales receipts'],['2026-12-31','Produce first commercial batch of 50 units','Production lead','Production records'],['2027-01-31','Acquire 30 paying customers','Sales lead','Customer database'],['2027-02-28','Reach 100 cumulative unit sales','Sales lead','Sales records'],['2027-03-31','Establish 3 agricultural shop or nursery partnerships','Sales lead','Partnership confirmations'],['2027-04-30','Achieve 25% customer repurchase rate','Customer relations lead','Purchase history'],['2027-05-31','Achieve monthly operating break-even','Finance lead','Monthly P&L']];
 const OKRS=[['Objective 1: Launch Chaffe and build a loyal customer base',[['Paying customers','50','Customer database'],['Cumulative sales','100 units','Sales log'],['Customer satisfaction','≥85%','Feedback forms'],['60-day customer repurchase rate','≥25%','Purchase history'],['Retail partnerships','2','Partnership records']]],['Objective 2: Establish reliable and sustainable production',[['Quality-approved packaged units','120','Production log'],['Quality acceptance','≥95%','QC records'],['On-time delivery','≥95%','Delivery log'],['Raw material utilization rate','≥90%','Production and inventory records']]],['Objective 3: Ensure financial sustainability',[['Contribution margin','≥40%','Unit economics sheet'],['Variable unit cost reduction vs first batch','10%','Cost records'],['Inquiry-to-purchase conversion','≥25%','Inquiry log']]]];
 const PKPI=[['Weekly sales','Units sold per week','10 units',10,6,'','Sales lead','Sales log','Increase direct outreach'],['Paying customers','Count of unique buyers','50',50,30,'','Marketing lead','Customer database','Review acquisition channels'],['Customer repurchase rate','Repeat buyers ÷ eligible first-time buyers × 100, within 60 days','≥25%',25,15,'%','Customer relations lead','Purchase history','Contact past buyers and investigate barriers'],['Customer satisfaction','Positive ÷ total responses × 100','≥85%',85,70,'%','Customer relations lead','Feedback forms','Investigate complaints'],['Quality acceptance','Approved ÷ inspected units × 100','≥95%',95,85,'%','Production lead','QC records','Hold and investigate nonconforming units'],['On-time delivery','On-time ÷ delivered orders × 100','≥95%',95,85,'%','Operations lead','Delivery log','Review delivery scheduling'],['Contribution margin','(Price − variable unit cost) ÷ price × 100','≥40%',40,25,'%','Finance lead','Financial dashboard','Review costs and pricing'],['Raw material utilization rate','Chaff used in production ÷ chaff collected × 100','≥90%',90,75,'%','Production lead','Production and inventory records','Adjust collection quantities to production needs']];
+const ROLE_OWNER={'Product lead':'Tamara','Sales lead':'Wafik','Production lead':'Rayan','Operations lead':'Rayan','Marketing lead':'Nour','Customer relations lead':'Nour','Finance lead':'Tamara'};
+function planCheck(){
+  const S=db.finance&&db.finance.sim;if(!S)return;const el=document.getElementById('pCheck');
+  const price=+S.price||0,varc=(+S.pouch||0)+(+S.label||0)+(+S.chaff||0)+(+S.laborBag||0),unit=price-varc,cm=price?unit/price*100:0;
+  const trans=S.transMode==='trips'?(+S.trips||0)*(+S.tripRate||0):(+S.transMonth||0),base=trans+(+S.testing||0)+(+S.otherOpex||0),mkt=+S.mkt||0,after=+S.mktAfter||0,months=Math.max(0,(+S.mktTo)-(+S.mktFrom)+1);
+  const be=f=>unit>0?Math.ceil(f/unit):Infinity,beM=be(base+mkt),beA=be(base+after),planM=10*52/12,q=100*unit-3*(base+mkt);
+  const tag=(ok,t)=>`<span class="rag ${ok?'g':'r'}">${t}</span>`,row=(a,b,c)=>`<tr><td><b>${a}</b></td><td>${b}</td><td>${c}</td></tr>`;
+  el.innerHTML='<tr><th>Target in this plan</th><th>What the Finance tab says today</th><th>Verdict</th></tr>'+
+   row('Contribution margin ≥40%',`${cm.toFixed(1)}% at ${money(price)} a bag and ${money(varc)} variable cost${+S.laborBag?'':'. Labour is not costed yet, so the real figure is lower'}`,tag(cm>=40,cm>=40?'On target':'Below'))+
+   row('Weekly sales of 10 units',`That is about ${Math.round(planM)} units a month. Break-even needs ${beM} a month while Turbo Vision is paid (${money(mkt)} a month for ${months} months) and ${beA} a month after`,tag(planM>=beM,planM>=beM?'Covers costs':'Loses money in marketing months'))+
+   row('100 cumulative units by 14 March',`100 units bring in ${money(100*unit)} after variable costs. Fixed costs for the quarter are ${money(3*(base+mkt))}, of which ${money(mkt*Math.min(3,months))} is the marketing commitment. Result: ${money(q)}`,tag(q>=0,q>=0?'Profitable quarter':'Quarter runs at a loss'))+
+   row('Monthly operating break-even by 31 May',`By May the marketing commitment has ended, so fixed costs are ${money(base+after)} a month. ${Math.round(planM)} units a month contribute ${money(planM*unit)}`,tag(planM*unit>=base+after,planM*unit>=base+after?'Achievable':'Not at 10 a week'));
+}
 function renderPlan(){
   if(!db.plan)db.plan={};const P=db.plan;P.m=P.m||{};P.o=P.o||{};P.k=P.k||{};P.own=P.own||{};
   const g=id=>document.getElementById(id),t=today(),sv=()=>deb(()=>save(['plan']),'planSaved');
   const fmtD=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-  const own=(key,def)=>`<input data-own="${key}" value="${esc(P.own[key]??def)}">`;
+  const own=(key,role)=>{const cur=P.own[key]??ROLE_OWNER[role]??'';return `<select data-own="${key}">${OWNERS.concat(OWNERS.includes(cur)||!cur?[]:[cur]).map(o=>`<option ${o===cur?'selected':''}>${o}</option>`).join('')}</select><small class="muted" style="display:block;font-size:11px;margin-top:3px">${role}</small>`};
   g('pMiles').innerHTML='<tr><th>Date</th><th>Milestone</th><th>Owner</th><th>Evidence</th><th>Status</th></tr>'+MILES.map((m,i)=>{const st=P.m[i]||'Not started',late=st!=='Done'&&m[0]<t;return `<tr class="${late?'late':''} ${st==='Done'?'dn':''}"><td style="white-space:nowrap">${fmtD(m[0])}${late?' · overdue':''}</td><td><b>${m[1]}</b></td><td>${own('m'+i,m[2])}</td><td>${m[3]}</td><td><select data-ms="${i}">${['Not started','In progress','Done'].map(o=>`<option ${o===st?'selected':''}>${o}</option>`).join('')}</select></td></tr>`}).join('');
   g('pOkrs').innerHTML=OKRS.map((o,oi)=>`<div class="okr"><h4>${o[0]}</h4><table><tr><th>Key result</th><th>Target by 14 Mar</th><th>Actual</th><th>Grade 0 to 1</th><th>Data source</th></tr>${o[1].map((k,ki)=>{const id=oi+'_'+ki,v=P.o[id]||{};return `<tr><td><b>${k[0]}</b></td><td>${k[1]}</td><td><input class="num" data-okr="${id}" data-f="a" value="${esc(v.a??'')}" placeholder="not recorded"></td><td><input class="num" type="number" min="0" max="1" step="0.1" data-okr="${id}" data-f="g" value="${esc(v.g??'')}"></td><td>${k[2]}</td></tr>`}).join('')}</table></div>`).join('');
   const rag=(i)=>{const v=P.k[i];if(v===''||v==null||isNaN(+v))return ['n','No data'];const k=PKPI[i];return +v>=k[3]?['g','Green']:+v>=k[4]?['a','Amber']:['r','Red']};
@@ -841,7 +857,8 @@ function renderPlan(){
   sum();
   const V=g('v-plan');
   V.querySelectorAll('[data-ms]').forEach(e=>e.onchange=()=>{P.m[e.dataset.ms]=e.value;save(['plan']);renderPlan()});
-  V.querySelectorAll('[data-own]').forEach(e=>e.oninput=()=>{P.own[e.dataset.own]=e.value;sv()});
+  V.querySelectorAll('[data-own]').forEach(e=>e.onchange=()=>{P.own[e.dataset.own]=e.value;save(['plan'])});
+  planCheck();
   V.querySelectorAll('[data-okr]').forEach(e=>e.oninput=()=>{(P.o[e.dataset.okr]=P.o[e.dataset.okr]||{})[e.dataset.f]=e.value;sv()});
   V.querySelectorAll('[data-kpi2]').forEach(e=>e.oninput=()=>{P.k[e.dataset.kpi2]=e.value;const r=rag(+e.dataset.kpi2),el=g('rag'+e.dataset.kpi2);el.className='rag '+r[0];el.textContent=r[1];sum();sv()});
 }
