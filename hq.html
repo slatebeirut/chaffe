@@ -175,6 +175,18 @@ tr:hover td{background:rgba(91,58,36,.04)}
 .pr.High,.pr.now{background:var(--accent2);color:#fff}.pr.Medium,.pr.next{background:rgba(91,58,36,.1);color:var(--muted)}.pr.done{background:rgba(107,143,58,.16);color:#4C6A28}
 @media(max-width:900px){.bgrid2,.bgrid3,.bgrid4,.voice{grid-template-columns:1fr}.soc label{grid-template-columns:1fr}}
 
+/* plan */
+.tabs{overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;margin-left:4px;gap:2px}.tabs button{white-space:nowrap;padding:7px 10px;font-size:13px}header .in{gap:10px}header .right .btn.sm{padding:6px 9px}
+@media(max-width:1000px){#exportBtn,header .right label{display:none}}
+#v-plan td input,#v-plan td select{padding:6px 8px;font-size:13px;min-width:70px}
+#v-plan td input.num{width:84px;text-align:right}
+.rag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.rag.g{background:#6B8F3A;color:#fff}.rag.a{background:#D9A441;color:#fff}.rag.r{background:#B5482F;color:#fff}.rag.n{background:rgba(91,58,36,.1);color:var(--muted)}
+.okr{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:auto}
+.okr h4{padding:16px 16px 4px;font-size:15px}
+tr.late td:first-child{color:var(--red);font-weight:700}
+tr.dn td{opacity:.6}
+
 /* modal */
 #modal{position:fixed;inset:0;background:rgba(59,38,22,.55);display:none;place-items:center;z-index:50;padding:16px}
 #modal.on{display:grid}
@@ -213,6 +225,7 @@ label{display:grid;gap:6px;font-size:11px;letter-spacing:.08em;text-transform:up
       <button data-v="finance">Finance</button>
       <button data-v="brand">Brand</button>
       <button data-v="journey">Journey</button>
+      <button data-v="plan">Plan</button>
     </nav>
     <div class="right">
       <button class="btn sm" id="exportBtn">Export</button>
@@ -369,6 +382,28 @@ label{display:grid;gap:6px;font-size:11px;letter-spacing:.08em;text-transform:up
   <h3 class="jh">Progress</h3><div class="tbl"><table id="jprog"></table></div>
 </section>
 
+<!-- PLAN -->
+<section class="view" id="v-plan">
+  <div class="bar"><div><h2>Implementation plan</h2><p>Six-month milestones, objectives and KPIs. Week 10, 26 November 2026. Update every Monday.</p></div><span class="tag" id="planSaved">Saved</span></div>
+  <div class="kpis" id="planSum"></div>
+  <h3 class="jh">Six-month milestones</h3>
+  <div class="tbl"><table id="pMiles"></table></div>
+  <p class="muted" style="font-size:12px;margin-top:8px">Commercial release is subject to verified quality, labelling and applicable requirements.</p>
+  <h3 class="jh">Objectives and key results</h3>
+  <p class="muted" style="font-size:13px;margin-bottom:12px">First quarter after launch: 15 December 2026 to 14 March 2027. All targets are proposed. Grade each key result from 0 to 1 at quarter end.</p>
+  <div id="pOkrs"></div>
+  <h3 class="jh">KPI dashboard</h3>
+  <div class="tbl"><table id="pKpis"></table></div>
+  <p class="muted" style="font-size:12px;margin-top:8px">Enter the actual value and the colour updates. Cumulative targets are due 14 March 2027. Repurchase rate only counts customers with a full 60 days since first purchase: 10 repeat buyers out of 40 eligible is 25%.</p>
+  <h3 class="jh">Review rhythm</h3>
+  <div class="bgrid3" style="margin-top:0">
+    <div class="sbox"><h4>Every Monday</h4><p>Update KPIs, review milestones and OKRs, assign corrective actions.</p></div>
+    <div class="sbox"><h4>Monthly</h4><p>Review unit economics and the P&amp;L.</p></div>
+    <div class="sbox"><h4>Quarterly</h4><p>Grade OKRs and refresh milestones.</p></div>
+  </div>
+  <div class="sbox" style="margin-top:14px"><h4>Planning notes</h4><ul class="ol"><li>Replace owner roles with actual team member names.</li><li>Validate financial targets against the P&amp;L in the Finance tab, including committed marketing expenses.</li><li>The 25% repurchase target is a goal, not a measured result.</li></ul></div>
+</section>
+
 </main>
 
 <div id="modal"><form id="leadForm"></form></div>
@@ -495,7 +530,7 @@ function subscribe(){
   sb.channel('hq').on('postgres_changes',{event:'*',schema:'public',table:'hq_state'},p=>{
     if(saving||!p.new)return;
     db[p.new.key]=p.new.value;
-    if(document.activeElement&&document.activeElement.tagName==='TEXTAREA'&&['canvas','snap'].includes(p.new.key))return;
+    if(document.activeElement&&['TEXTAREA','INPUT'].includes(document.activeElement.tagName)&&['canvas','snap','plan','brand','finance'].includes(p.new.key))return;
     renderAll();toast('Updated by a teammate');
   }).subscribe();
 }
@@ -788,7 +823,29 @@ function renderJourney(){
   g('jkpi').innerHTML=row(['KPI','How we measure it'],1)+JKPI.map(k=>row([`<b>${k[0]}</b>`,k[1]])).join('');
   g('jprog').innerHTML=row(['Activity','Status'],1)+JPROG.map(k=>row([k[0],`<span class="pr ${k[1]}">${k[2]}</span>`])).join('');
 }
-function renderAll(){migrate();renderFunnel();renderContacts();renderCanvas();renderSnap();renderFinance();renderSim();renderBrand();renderJourney()}
+/* ---------- IMPLEMENTATION PLAN ---------- */
+const MILES=[['2026-11-27','Finalize formulation, packaging, branding, labels and usage instructions','Product lead','Final packaged product'],['2026-12-15','Launch Chaffe and begin commercial sales','Sales lead','First sales receipts'],['2026-12-31','Produce first commercial batch of 50 units','Production lead','Production records'],['2027-01-31','Acquire 30 paying customers','Sales lead','Customer database'],['2027-02-28','Reach 100 cumulative unit sales','Sales lead','Sales records'],['2027-03-31','Establish 3 agricultural shop or nursery partnerships','Sales lead','Partnership confirmations'],['2027-04-30','Achieve 25% customer repurchase rate','Customer relations lead','Purchase history'],['2027-05-31','Achieve monthly operating break-even','Finance lead','Monthly P&L']];
+const OKRS=[['Objective 1: Launch Chaffe and build a loyal customer base',[['Paying customers','50','Customer database'],['Cumulative sales','100 units','Sales log'],['Customer satisfaction','≥85%','Feedback forms'],['60-day customer repurchase rate','≥25%','Purchase history'],['Retail partnerships','2','Partnership records']]],['Objective 2: Establish reliable and sustainable production',[['Quality-approved packaged units','120','Production log'],['Quality acceptance','≥95%','QC records'],['On-time delivery','≥95%','Delivery log'],['Raw material utilization rate','≥90%','Production and inventory records']]],['Objective 3: Ensure financial sustainability',[['Contribution margin','≥40%','Unit economics sheet'],['Variable unit cost reduction vs first batch','10%','Cost records'],['Inquiry-to-purchase conversion','≥25%','Inquiry log']]]];
+const PKPI=[['Weekly sales','Units sold per week','10 units',10,6,'','Sales lead','Sales log','Increase direct outreach'],['Paying customers','Count of unique buyers','50',50,30,'','Marketing lead','Customer database','Review acquisition channels'],['Customer repurchase rate','Repeat buyers ÷ eligible first-time buyers × 100, within 60 days','≥25%',25,15,'%','Customer relations lead','Purchase history','Contact past buyers and investigate barriers'],['Customer satisfaction','Positive ÷ total responses × 100','≥85%',85,70,'%','Customer relations lead','Feedback forms','Investigate complaints'],['Quality acceptance','Approved ÷ inspected units × 100','≥95%',95,85,'%','Production lead','QC records','Hold and investigate nonconforming units'],['On-time delivery','On-time ÷ delivered orders × 100','≥95%',95,85,'%','Operations lead','Delivery log','Review delivery scheduling'],['Contribution margin','(Price − variable unit cost) ÷ price × 100','≥40%',40,25,'%','Finance lead','Financial dashboard','Review costs and pricing'],['Raw material utilization rate','Chaff used in production ÷ chaff collected × 100','≥90%',90,75,'%','Production lead','Production and inventory records','Adjust collection quantities to production needs']];
+function renderPlan(){
+  if(!db.plan)db.plan={};const P=db.plan;P.m=P.m||{};P.o=P.o||{};P.k=P.k||{};P.own=P.own||{};
+  const g=id=>document.getElementById(id),t=today(),sv=()=>deb(()=>save(['plan']),'planSaved');
+  const fmtD=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  const own=(key,def)=>`<input data-own="${key}" value="${esc(P.own[key]??def)}">`;
+  g('pMiles').innerHTML='<tr><th>Date</th><th>Milestone</th><th>Owner</th><th>Evidence</th><th>Status</th></tr>'+MILES.map((m,i)=>{const st=P.m[i]||'Not started',late=st!=='Done'&&m[0]<t;return `<tr class="${late?'late':''} ${st==='Done'?'dn':''}"><td style="white-space:nowrap">${fmtD(m[0])}${late?' · overdue':''}</td><td><b>${m[1]}</b></td><td>${own('m'+i,m[2])}</td><td>${m[3]}</td><td><select data-ms="${i}">${['Not started','In progress','Done'].map(o=>`<option ${o===st?'selected':''}>${o}</option>`).join('')}</select></td></tr>`}).join('');
+  g('pOkrs').innerHTML=OKRS.map((o,oi)=>`<div class="okr"><h4>${o[0]}</h4><table><tr><th>Key result</th><th>Target by 14 Mar</th><th>Actual</th><th>Grade 0 to 1</th><th>Data source</th></tr>${o[1].map((k,ki)=>{const id=oi+'_'+ki,v=P.o[id]||{};return `<tr><td><b>${k[0]}</b></td><td>${k[1]}</td><td><input class="num" data-okr="${id}" data-f="a" value="${esc(v.a??'')}" placeholder="not recorded"></td><td><input class="num" type="number" min="0" max="1" step="0.1" data-okr="${id}" data-f="g" value="${esc(v.g??'')}"></td><td>${k[2]}</td></tr>`}).join('')}</table></div>`).join('');
+  const rag=(i)=>{const v=P.k[i];if(v===''||v==null||isNaN(+v))return ['n','No data'];const k=PKPI[i];return +v>=k[3]?['g','Green']:+v>=k[4]?['a','Amber']:['r','Red']};
+  g('pKpis').innerHTML='<tr><th>KPI</th><th>Target</th><th>Actual</th><th>Status</th><th>Thresholds</th><th>Owner</th><th>If amber or red</th></tr>'+PKPI.map((k,i)=>{const r=rag(i);return `<tr><td><b>${k[0]}</b><br><span class="muted" style="font-size:12px">${k[1]}. Source: ${k[7]}</span></td><td>${k[2]}</td><td style="white-space:nowrap"><input class="num" type="number" step="any" data-kpi2="${i}" value="${esc(P.k[i]??'')}" placeholder="–"> ${k[5]}</td><td><span class="rag ${r[0]}" id="rag${i}">${r[1]}</span></td><td style="white-space:nowrap;font-size:12px">≥${k[3]}${k[5]} · ${k[4]} to ${k[3]}${k[5]} · &lt;${k[4]}${k[5]}</td><td>${own('k'+i,k[6])}</td><td>${k[8]}</td></tr>`}).join('');
+  const sum=()=>{const rs=PKPI.map((_,i)=>rag(i)[0]),c=x=>rs.filter(y=>y===x).length,done=MILES.filter((_,i)=>P.m[i]==='Done').length,nx=MILES.find((m,i)=>P.m[i]!=='Done');
+    g('planSum').innerHTML=[[done+' of '+MILES.length,'Milestones done'],[nx?fmtD(nx[0]):'All done','Next milestone due'],[c('g'),'KPIs green'],[c('a'),'KPIs amber'],[c('r'),'KPIs red'],[c('n'),'KPIs with no data']].map(([b,a])=>`<div class="kpi"><b>${b}</b><span>${a}</span></div>`).join('')};
+  sum();
+  const V=g('v-plan');
+  V.querySelectorAll('[data-ms]').forEach(e=>e.onchange=()=>{P.m[e.dataset.ms]=e.value;save(['plan']);renderPlan()});
+  V.querySelectorAll('[data-own]').forEach(e=>e.oninput=()=>{P.own[e.dataset.own]=e.value;sv()});
+  V.querySelectorAll('[data-okr]').forEach(e=>e.oninput=()=>{(P.o[e.dataset.okr]=P.o[e.dataset.okr]||{})[e.dataset.f]=e.value;sv()});
+  V.querySelectorAll('[data-kpi2]').forEach(e=>e.oninput=()=>{P.k[e.dataset.kpi2]=e.value;const r=rag(+e.dataset.kpi2),el=g('rag'+e.dataset.kpi2);el.className='rag '+r[0];el.textContent=r[1];sum();sv()});
+}
+function renderAll(){migrate();renderFunnel();renderContacts();renderCanvas();renderSnap();renderFinance();renderSim();renderBrand();renderJourney();renderPlan()}
 </script>
 </body>
 </html>
